@@ -162,6 +162,34 @@ if(UNIX)
     target_link_libraries(MonkSynth PRIVATE m)
 endif()
 
+# --- Standalone executable (no DAW required, Windows only) ---
+option(MONKSYNTH_BUILD_STANDALONE "Build standalone executable" OFF)
+if(MONKSYNTH_BUILD_STANDALONE AND WIN32)
+    # Download miniaudio if not present
+    set(MINIAUDIO_H "${CMAKE_CURRENT_SOURCE_DIR}/src/miniaudio.h")
+    if(NOT EXISTS "${MINIAUDIO_H}")
+        message(STATUS "[SMTG] Downloading miniaudio.h...")
+        file(DOWNLOAD
+            "https://raw.githubusercontent.com/mackron/miniaudio/master/miniaudio.h"
+            "${MINIAUDIO_H}"
+            STATUS _dl_status
+        )
+    endif()
+
+    add_executable(MonkSynthStandalone WIN32
+        src/standalone.cpp
+    )
+    target_include_directories(MonkSynthStandalone PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/../dsp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+    target_link_libraries(MonkSynthStandalone PRIVATE monk_dsp)
+    set_target_properties(MonkSynthStandalone PROPERTIES
+        OUTPUT_NAME "MonkSynth"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/standalone"
+    )
+endif()
+
 # --- DSP unit tests (opt-in) ---
 option(MONKSYNTH_BUILD_TESTS "Build DSP unit tests" OFF)
 if(MONKSYNTH_BUILD_TESTS)

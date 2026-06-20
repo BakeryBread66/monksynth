@@ -16,6 +16,9 @@ auval.log
 Thumbs.db
 .DS_Store
 
+# Downloaded dependencies (auto-fetched by CMake)
+cpp/src/miniaudio.h
+
 # C++ build output
 cpp/build/
 cpp/build-*/
